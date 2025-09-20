@@ -1,4 +1,4 @@
-import axios, { type AxiosResponse } from "axios";
+import axios from "axios";
 import type { Movie } from "../types/movie";
 
 const TOKEN = import.meta.env.VITE_TMDB_TOKEN;
@@ -22,10 +22,7 @@ export const fetchMovies = async (query: string): Promise<Movie[]> => {
       Authorization: `Bearer ${TOKEN}`,
     },
   };
-  const { data }: AxiosResponse<FetchMoviesResponse> = await axios.get(
-    BASE_URL,
-    config
-  );
+  const { data } = await axios.get<FetchMoviesResponse>(BASE_URL, config);
 
   return data.results;
 };

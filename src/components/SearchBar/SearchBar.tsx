@@ -1,23 +1,24 @@
-import type { FormEvent } from "react";
-import { useState } from "react";
+"use client";
+
 import toast from "react-hot-toast";
 import styles from "./SearchBar.module.css";
 
 interface SearchBarProps {
-  onSubmit: (query: string) => void;
+  onSubmit: (query: string) => Promise<void> | void;
 }
 
 export const SearchBar: React.FC<SearchBarProps> = ({ onSubmit }) => {
-  const [query, setQuery] = useState("");
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (query.trim() === "") {
+  async function searchAction(formData: FormData) {
+    const query = (formData.get("query") as string)?.trim();
+
+    if (!query) {
       toast.error("Please enter your search query.");
       return;
     }
-    onSubmit(query.trim());
-    setQuery("");
-  };
+
+    await onSubmit(query);
+  }
+
   return (
     <header className={styles.header}>
       <div className={styles.container}>
@@ -29,7 +30,8 @@ export const SearchBar: React.FC<SearchBarProps> = ({ onSubmit }) => {
         >
           Powered by TMDB
         </a>
-        <form className={styles.form} onSubmit={handleSubmit}>
+
+        <form className={styles.form} action={searchAction}>
           <input
             className={styles.input}
             type="text"
@@ -37,8 +39,6 @@ export const SearchBar: React.FC<SearchBarProps> = ({ onSubmit }) => {
             autoComplete="off"
             placeholder="Search movies..."
             autoFocus
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
           />
           <button className={styles.button} type="submit">
             Search
